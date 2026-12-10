@@ -11,10 +11,15 @@ builder.Services.AddDbContext<API.Data.StoreContext>(options =>
 );
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 //builder.Services.AddOpenApi();
+builder.Services.AddCors();
 
 var app = builder.Build();
 
-
+app.UseCors(builder => 
+    builder.AllowAnyHeader().AllowAnyMethod().WithOrigins("https://localhost:3000")
+    );
 app.MapControllers();
+
 DbInitializer.InitDb(app);
+
 app.Run();
