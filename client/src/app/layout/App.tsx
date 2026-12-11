@@ -1,44 +1,46 @@
-import { useEffect, useState } from "react";
-import type { Product } from "../models/product";
-import Catalog from "../../features/catalog/Catalog";
-import { Box, Button, Container, Typography } from "@mui/material";
+import { Box, Container, createTheme, CssBaseline, ThemeProvider } from "@mui/material";
+import NavBar from "./NavBar";
+import { useState } from "react";
+import { Outlet } from "react-router-dom";
 
 
 
 function App() {
 
-  const [products, setProducts] = useState<Product[]>([]);
 
-  useEffect(() => {
-    fetch('https://localhost:5001/api/products')
-      .then(response => response.json())
-      .then(data => setProducts(data))
-  }, [])
+  const [darkMode, setDarkMode] = useState(true);
 
-  const addProduct = () => {
-    setProducts(prevState => [...prevState,
-    {
-      id: prevState.length + 1,
-      name: 'product' + (prevState.length + 1),
-      description: 'Description for product ',
-      price: (prevState.length * 100) + 100,
-      quantityInStock: 100,
-      pictureUrl: 'https://picsum.photo/200',
-      brand: 'Test',
-      type: 'Test'
-    }])
-  }
+  const palletType = darkMode ? 'dark' : 'light';
+  const theme = createTheme({
+    palette: {
+      mode: palletType,
+      background: {
+        default: darkMode ? '#121212' : '#f5f5f5'
+      }
+    }
+  })
+
+
+
+  const toggleDarkMode = () => setDarkMode(!darkMode);
 
   return (
-    <Container maxWidth="xl">
-      <Box display='flex' justifyContent='center' gap={3} marginY={3}>
-        <Typography variant="h4">Re-store</Typography>
-        <Button variant="contained" onClick={addProduct}>Add Product</Button>
+    <ThemeProvider theme={theme}>
+      <CssBaseline />
+      <NavBar darkMode={darkMode} toggleDarkMode={toggleDarkMode} />
+      <Box sx={{
+        minHeight: '100vh',
+        background: darkMode ? 'radial-gradient(circle, #1e3aBa, #111B27)' :
+          'radial-gradient(circle, #baecf9, #f0f9ff)',
+        py: 6
+      }}>
+        <Container maxWidth="xl" sx={{ mt: 14 }}>
+          <Outlet />
+        </Container>
       </Box>
 
-      <Catalog products={products} />
+    </ThemeProvider>
 
-    </Container>
   )
 }
 
